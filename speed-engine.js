@@ -43,6 +43,7 @@ export class SpeedEngine {
     this.isRunning = false;
     this.serverAvailable = false;
     this.internetUpstreamAvailable = false;
+    this.platform = 'static';
   }
 
   /**
@@ -69,10 +70,12 @@ export class SpeedEngine {
         const health = await res.json();
         this.serverAvailable = true;
         this.internetUpstreamAvailable = Boolean(health.internetReachable);
+        this.platform = health.platform || 'local-server';
         const meta = await this.fetchNetworkMeta();
         return {
           serverAvailable: true,
           internetUpstreamAvailable: this.internetUpstreamAvailable,
+          platform: this.platform,
           serverVersion: health.version || '1.0',
           meta,
         };
@@ -114,7 +117,7 @@ export class SpeedEngine {
       window.location.hostname === '127.0.0.1' ||
       window.location.hostname === '::1';
 
-    if (this.serverAvailable) {
+    if (this.serverAvailable && this.platform !== 'cloudflare-pages') {
       try {
         const cRes = await fetch('/api/network/connection', { cache: 'no-store' });
         if (cRes.ok) {
@@ -394,11 +397,15 @@ export class SpeedEngine {
     }
 
     if (this.serverAvailable) {
+      const t0 = performance.now();
       const res = await fetch(`/api/internet/ping?t=${nonce}`, { cache: 'no-store', signal });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       if (typeof data.rttMs === 'number' && data.rttMs > 0) {
         return Number(data.rttMs.toFixed(2));
+      }
+      if (data.edge) {
+        return Number((performance.now() - t0).toFixed(2));
       }
       throw new Error(data.error || 'Upstream ping unavailable');
     }

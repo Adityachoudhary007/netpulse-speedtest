@@ -20,7 +20,7 @@ A precision, zero-dependency internet speed test web application with a custom S
 - **Zero-Dependency Windows Server** (`server.ps1`, `start.bat`)
   - Uses built-in Windows PowerShell + .NET `HttpListener` with multi-threaded inline C# — no Node.js or Python installation required.
 
-## Quick Start
+## Quick Start (Local Windows)
 
 1. Double-click `start.bat` (or run from PowerShell):
    ```powershell
@@ -28,3 +28,10 @@ A precision, zero-dependency internet speed test web application with a custom S
    ```
 2. Your browser will open at `http://localhost:8080/`.
 3. Click **GO** (or press `Enter`) to run a full speed diagnostic.
+
+## Deploy as a Public Website (Cloudflare Pages)
+
+This repository includes `functions/api/` edge endpoints ready for **Cloudflare Pages**:
+1. Connect `Adityachoudhary007/netpulse-speedtest` in **Cloudflare Dashboard → Workers & Pages → Create → Pages**.
+2. Set **Framework preset** to `None`, leave **Build command** empty, and set **Build output directory** to `/`.
+3. Click **Save and Deploy** — Cloudflare automatically deploys both the UI and `functions/api/` edge endpoints globally.

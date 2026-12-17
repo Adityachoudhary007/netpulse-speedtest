@@ -277,9 +277,15 @@ class NetPulseApp {
     if (env.internetUpstreamAvailable) {
       this.mode = 'internet';
       this.dom.envPill.className = 'env-pill online';
-      this.dom.envText.textContent = env.serverAvailable
-        ? 'Live Internet (Relay Active)'
-        : 'Live Internet (Direct CORS)';
+      if (env.platform === 'cloudflare-pages') {
+        this.dom.envText.textContent = 'Live Internet (Cloudflare Edge)';
+        const lanBtn = document.querySelector('[data-mode="local"]');
+        if (lanBtn) lanBtn.hidden = true;
+      } else {
+        this.dom.envText.textContent = env.serverAvailable
+          ? 'Live Internet (Relay Active)'
+          : 'Live Internet (Direct CORS)';
+      }
     } else if (env.serverAvailable) {
       this.mode = 'local';
       this.dom.envPill.className = 'env-pill local';
@@ -298,9 +304,13 @@ class NetPulseApp {
   _updateModeStatusLabel() {
     if (this.mode === 'internet') {
       this.dom.envPill.className = this.engine.internetUpstreamAvailable ? 'env-pill online' : 'env-pill';
-      this.dom.envText.textContent = this.engine.serverAvailable
-        ? 'Live Internet (Relay)'
-        : 'Live Internet (Direct)';
+      if (this.engine.platform === 'cloudflare-pages') {
+        this.dom.envText.textContent = 'Live Internet (Cloudflare Edge)';
+      } else {
+        this.dom.envText.textContent = this.engine.serverAvailable
+          ? 'Live Internet (Relay)'
+          : 'Live Internet (Direct)';
+      }
     } else if (this.mode === 'local') {
       this.dom.envPill.className = 'env-pill local';
       this.dom.envText.textContent = 'LAN / Localhost Mode';
@@ -353,8 +363,10 @@ class NetPulseApp {
     this.dom.metaIsp.textContent = ispLabel;
     this.dom.metaIsp.title = ispLabel;
 
-    this.dom.metaDeviceIp.textContent = m.deviceIp || 'Unavailable';
-    this.dom.metaDeviceIp.title = m.deviceIp || 'Local device IP unavailable';
+    const deviceIpFallback =
+      this.engine.platform === 'cloudflare-pages' ? 'Private (Browser)' : 'Unavailable';
+    this.dom.metaDeviceIp.textContent = m.deviceIp || deviceIpFallback;
+    this.dom.metaDeviceIp.title = m.deviceIp || 'Local LAN IP is only visible when running locally on Windows';
 
     if (!m.ip || m.ip === 'Local Client') {
       this.dom.metaIp.textContent = m.ip || 'Local Client';
