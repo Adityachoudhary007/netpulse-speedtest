@@ -326,14 +326,16 @@ export function renderShareCardCanvas(canvas, result, meta, unitInfo) {
   _roundRect(ctx, 20, 20, w - 40, h - 40, 24);
   ctx.stroke();
 
-  // Header
+  // Header Emblem + Title
+  _drawMiniEmblem(ctx, 52, 43, 36);
+
   ctx.fillStyle = '#22d3ee';
   ctx.font = '700 24px "Plus Jakarta Sans", system-ui, sans-serif';
-  ctx.fillText('NetPulse', 52, 70);
+  ctx.fillText('NetPulse', 98, 70);
 
   ctx.fillStyle = '#94a3b8';
   ctx.font = '500 15px "Plus Jakarta Sans", system-ui, sans-serif';
-  ctx.fillText('Internet Speed & Latency Diagnostic', 168, 70);
+  ctx.fillText('Internet Speed & Latency Diagnostic', 214, 70);
 
   const dateText = new Date(result.timestamp).toLocaleString();
   ctx.textAlign = 'right';
@@ -417,6 +419,59 @@ function _drawCardBox(ctx, x, y, w, h, title, bigVal, unit, accent, subtext) {
   ctx.fillStyle = 'rgba(148, 163, 184, 0.85)';
   ctx.font = '500 13px "JetBrains Mono", monospace';
   ctx.fillText(subtext, x + 28, y + 184);
+}
+
+function _drawMiniEmblem(ctx, ox, oy, size) {
+  const s = size / 128;
+  ctx.save();
+  ctx.fillStyle = '#091124';
+  _roundRect(ctx, ox + 4 * s, oy + 4 * s, 120 * s, 120 * s, 28 * s);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(56, 189, 248, 0.5)';
+  ctx.lineWidth = Math.max(1.2, 2.5 * s);
+  ctx.stroke();
+
+  const cx = ox + 64 * s;
+  const cy = oy + 66 * s;
+  const r = 40 * s;
+
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, (135 * Math.PI) / 180, (405 * Math.PI) / 180);
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.2)';
+  ctx.lineWidth = Math.max(2, 8 * s);
+  ctx.lineCap = 'round';
+  ctx.stroke();
+
+  const arcGrad = ctx.createLinearGradient(ox + 18 * s, oy + 98 * s, ox + 110 * s, oy + 28 * s);
+  arcGrad.addColorStop(0, '#818cf8');
+  arcGrad.addColorStop(0.5, '#22d3ee');
+  arcGrad.addColorStop(1, '#34d399');
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, (135 * Math.PI) / 180, (325 * Math.PI) / 180);
+  ctx.strokeStyle = arcGrad;
+  ctx.stroke();
+
+  const pulseGrad = ctx.createLinearGradient(ox + 26 * s, oy + 68 * s, ox + 102 * s, oy + 60 * s);
+  pulseGrad.addColorStop(0, '#22d3ee');
+  pulseGrad.addColorStop(1, '#34d399');
+  ctx.beginPath();
+  ctx.moveTo(ox + 32 * s, oy + 68 * s);
+  ctx.lineTo(ox + 46 * s, oy + 68 * s);
+  ctx.lineTo(ox + 54 * s, oy + 46 * s);
+  ctx.lineTo(ox + 65 * s, oy + 86 * s);
+  ctx.lineTo(ox + 74 * s, oy + 56 * s);
+  ctx.lineTo(ox + 81 * s, oy + 68 * s);
+  ctx.lineTo(ox + 96 * s, oy + 68 * s);
+  ctx.strokeStyle = pulseGrad;
+  ctx.lineWidth = Math.max(1.8, 6 * s);
+  ctx.lineJoin = 'round';
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(ox + 96.8 * s, oy + 43.1 * s, Math.max(1.8, 4.5 * s), 0, Math.PI * 2);
+  ctx.fillStyle = '#ffffff';
+  ctx.fill();
+  ctx.restore();
 }
 
 function _roundRect(ctx, x, y, w, h, r) {

@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <radialGradient id="bgGlow" cx="32%" cy="24%" r="78%">
+      <stop offset="0%" stop-color="#132347" />
+      <stop offset="55%" stop-color="#091124" />
+      <stop offset="100%" stop-color="#050812" />
+    </radialGradient>
+    <linearGradient id="arcGrad" x1="18" y1="98" x2="110" y2="28" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#818cf8" />
+      <stop offset="50%" stop-color="#22d3ee" />
+      <stop offset="100%" stop-color="#34d399" />
+    </linearGradient>
+    <linearGradient id="pulseGrad" x1="26" y1="68" x2="102" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#22d3ee" />
+      <stop offset="100%" stop-color="#34d399" />
+    </linearGradient>
+    <linearGradient id="borderGrad" x1="0" y1="0" x2="128" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.55" />
+      <stop offset="50%" stop-color="#818cf8" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#34d399" stop-opacity="0.45" />
+    </linearGradient>
+    <filter id="softGlow" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="3.2" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Rounded App Emblem Background -->
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#bgGlow)" />
+  <rect x="5" y="5" width="118" height="118" rx="27" stroke="url(#borderGrad)" stroke-width="2" />
+
+  <!-- Subtle Inner Track Ring -->
+  <circle
+    cx="64"
+    cy="66"
+    r="40"
+    stroke="#94a3b8"
+    stroke-opacity="0.16"
+    stroke-width="8"
+    stroke-linecap="round"
+    stroke-dasharray="188.5 251.3"
+    transform="rotate(135 64 66)"
+  />
+
+  <!-- Glowing Speedometer Arc (135 deg -> 325 deg = 190 deg sweep) -->
+  <circle
+    cx="64"
+    cy="66"
+    r="40"
+    stroke="url(#arcGrad)"
+    stroke-width="8"
+    stroke-linecap="round"
+    stroke-dasharray="132.6 251.3"
+    transform="rotate(135 64 66)"
+    filter="url(#softGlow)"
+  />
+
+  <!-- Speed Needle Indicator Dot -->
+  <circle cx="96.8" cy="43.1" r="5.2" fill="#ffffff" filter="url(#softGlow)" />
+  <circle cx="96.8" cy="43.1" r="2.7" fill="#34d399" />
+
+  <!-- Precision Pulse Waveform -->
+  <path
+    d="M32 68 H46 L54 46 L65 86 L74 56 L81 68 H96"
+    stroke="url(#pulseGrad)"
+    stroke-width="6"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    filter="url(#softGlow)"
+  />
+</svg>
