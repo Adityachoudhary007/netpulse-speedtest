@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NetPulse — Precision Internet Speed &amp; Latency Analyzer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-phase="idle">
+  <div class="ambient-backdrop" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="grid-overlay"></div>
+  </div>
+
+  <div class="app-shell">
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <circle cx="16" cy="16" r="13" stroke="url(#brandGrad)" stroke-width="2.5" stroke-dasharray="62 20" stroke-linecap="round"/>
+            <path d="M9 17.5h3.5l2.2-5.5 3.1 9 2.3-4.5H23" stroke="url(#brandGrad)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+            <defs>
+              <linearGradient id="brandGrad" x1="2" y1="2" x2="30" y2="30">
+                <stop stop-color="#22d3ee"/>
+                <stop offset="1" stop-color="#34d399"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div>
+          <span class="brand-name">NetPulse</span>
+          <span class="brand-tag">Speed &amp; Latency Lab</span>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="env-pill" id="envStatusPill" title="Connection engine status">
+          <span class="status-dot"></span>
+          <span id="envStatusText">Detecting network...</span>
+        </div>
+
+        <div class="segmented" role="group" aria-label="Test Mode">
+          <button class="seg-btn active" data-mode="internet" title="Measure real internet speed">Internet</button>
+          <button class="seg-btn" data-mode="local" title="Measure local server / Wi-Fi LAN speed">LAN</button>
+          <button class="seg-btn" data-mode="demo" title="Interactive offline simulation preview">Demo</button>
+        </div>
+
+        <div class="segmented" role="group" aria-label="Test Profile">
+          <button class="seg-btn" data-profile="quick">Quick</button>
+          <button class="seg-btn active" data-profile="standard">Standard</button>
+          <button class="seg-btn" data-profile="deep">Deep</button>
+        </div>
+
+        <div class="segmented" role="group" aria-label="Speed Units">
+          <button class="seg-btn active" data-unit="mbps">Mbps</button>
+          <button class="seg-btn" data-unit="mbs">MB/s</button>
+          <button class="seg-btn" data-unit="kbps">Kbps</button>
+        </div>
+
+        <button class="icon-btn" id="themeToggleBtn" aria-label="Toggle Light/Dark theme" title="Toggle theme">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- NETWORK INTELLIGENCE BAR -->
+    <section class="network-strip glass-card" aria-label="Network Information">
+      <div class="net-item">
+        <span class="net-label" id="metaConnectionLabel">Connection</span>
+        <span class="net-value net-conn-value" id="metaConnection">Detecting...</span>
+      </div>
+      <div class="net-divider"></div>
+      <div class="net-item">
+        <span class="net-label">ISP / Provider</span>
+        <span class="net-value" id="metaIsp">Detecting...</span>
+      </div>
+      <div class="net-divider"></div>
+      <div class="net-item">
+        <span class="net-label">Device IP</span>
+        <span class="net-value mono" id="metaDeviceIp">Detecting...</span>
+      </div>
+      <div class="net-divider"></div>
+      <div class="net-item">
+        <span class="net-label">Public IP <button class="privacy-toggle" id="ipPrivacyBtn" title="Show or hide public IP address">Show</button></span>
+        <span class="net-value mono" id="metaIp">•••.•••.•••.•••</span>
+      </div>
+      <div class="net-divider"></div>
+      <div class="net-item">
+        <span class="net-label">Server Node</span>
+        <span class="net-value" id="metaServer">Auto Edge</span>
+      </div>
+      <div class="net-divider"></div>
+      <div class="net-item">
+        <span class="net-label">Telemetry Source</span>
+        <span class="net-value" id="metaSource">Initializing</span>
+      </div>
+    </section>
+
+    <!-- MAIN HERO STAGE -->
+    <main class="hero-grid">
+      <!-- LEFT: PRECISION SPEEDOMETER GAUGE -->
+      <section class="gauge-panel glass-card" aria-label="Speedometer">
+        <div class="panel-header">
+          <div class="phase-badge" id="phaseBadge">
+            <span class="phase-pulse"></span>
+            <span id="phaseLabel">Ready to Measure</span>
+          </div>
+          <span class="shortcut-hint">Press <kbd>Enter</kbd> to start</span>
+        </div>
+
+        <div class="gauge-container">
+          <svg class="speed-gauge" viewBox="0 0 360 320" role="img" aria-label="Live internet speed gauge">
+            <defs>
+              <linearGradient id="gaugeTrackGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="rgba(148,163,184,0.16)" />
+                <stop offset="100%" stop-color="rgba(148,163,184,0.08)" />
+              </linearGradient>
+              <linearGradient id="gaugeDownloadGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#6366f1" />
+                <stop offset="50%" stop-color="#06b6d4" />
+                <stop offset="100%" stop-color="#22d3ee" />
+              </linearGradient>
+              <linearGradient id="gaugeUploadGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#0ea5e9" />
+                <stop offset="50%" stop-color="#10b981" />
+                <stop offset="100%" stop-color="#34d399" />
+              </linearGradient>
+              <linearGradient id="gaugePingGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#818cf8" />
+                <stop offset="100%" stop-color="#c084fc" />
+              </linearGradient>
+              <filter id="arcGlow" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="4.5" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+            </defs>
+
+            <!-- Background ticks & labels populated by app.js -->
+            <g id="gaugeTicksGroup"></g>
+
+            <!-- Base track arc (270 deg) -->
+            <circle
+              cx="180"
+              cy="178"
+              r="134"
+              fill="none"
+              stroke="url(#gaugeTrackGrad)"
+              stroke-width="16"
+              stroke-linecap="round"
+              stroke-dasharray="631.46 841.95"
+              transform="rotate(135 180 178)"
+            />
+
+            <!-- Active illuminated progress arc -->
+            <circle
+              id="gaugeProgressArc"
+              cx="180"
+              cy="178"
+              r="134"
+              fill="none"
+              stroke="url(#gaugeDownloadGrad)"
+              stroke-width="16"
+              stroke-linecap="round"
+              stroke-dasharray="0 841.95"
+              transform="rotate(135 180 178)"
+              filter="url(#arcGlow)"
+            />
+
+            <!-- Inner subtle ring -->
+            <circle
+              cx="180"
+              cy="178"
+              r="108"
+              fill="none"
+              stroke="var(--border-subtle)"
+              stroke-width="1"
+              stroke-dasharray="3 5"
+            />
+
+            <!-- Glowing needle tip indicator -->
+            <g id="gaugeIndicator" transform="rotate(-135 180 178)" opacity="0">
+              <circle cx="180" cy="44" r="7" fill="#ffffff" filter="url(#arcGlow)" />
+              <circle cx="180" cy="44" r="3.5" fill="var(--phase-accent)" />
+            </g>
+          </svg>
+
+          <!-- Center Readout / Interactive GO Trigger -->
+          <div class="gauge-center">
+            <button id="startTestBtn" class="go-button" type="button" aria-label="Start Speed Test">
+              <span class="go-ring"></span>
+              <span class="go-label" id="goBtnLabel">GO</span>
+              <span class="go-sub" id="goBtnSub">Start Test</span>
+            </button>
+
+            <div class="live-readout" id="liveReadout" hidden>
+              <div class="live-number mono" id="liveSpeedValue">0.0</div>
+              <div class="live-unit" id="liveSpeedUnit">Mbps</div>
+              <div class="live-sub" id="liveSpeedSub">Warming up streams...</div>
+              <button id="abortTestBtn" class="abort-pill" type="button">Cancel</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Phase Progress Footer -->
+        <div class="gauge-footer">
+          <div class="step-indicators">
+            <div class="step-chip" data-step="ping"><span class="dot"></span>Ping</div>
+            <div class="step-chip" data-step="download"><span class="dot"></span>Download</div>
+            <div class="step-chip" data-step="upload"><span class="dot"></span>Upload</div>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="phaseProgressBar"></div>
+          </div>
+          <div class="gauge-meta-row">
+            <span id="transferredInfo">0 MB transferred</span>
+            <span id="loadedPingInfo">Loaded Ping: -- ms</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT: LIVE TELEMETRY & GRAPH -->
+      <section class="telemetry-panel glass-card" aria-label="Live Telemetry">
+        <div class="metrics-grid">
+          <article class="metric-tile" id="tilePing">
+            <div class="metric-head">
+              <span class="metric-icon ping-icon">⇄</span>
+              <span class="metric-name">Ping</span>
+            </div>
+            <div class="metric-value-row">
+              <span class="metric-value mono" id="valPing">--</span>
+              <span class="metric-unit">ms</span>
+            </div>
+            <div class="metric-sub" id="subPing">Min -- / Max --</div>
+          </article>
+
+          <article class="metric-tile" id="tileJitter">
+            <div class="metric-head">
+              <span class="metric-icon jitter-icon">∿</span>
+              <span class="metric-name">Jitter</span>
+            </div>
+            <div class="metric-value-row">
+              <span class="metric-value mono" id="valJitter">--</span>
+              <span class="metric-unit">ms</span>
+            </div>
+            <div class="metric-sub" id="subJitter">Packet Loss --%</div>
+          </article>
+
+          <article class="metric-tile" id="tileDownload">
+            <div class="metric-head">
+              <span class="metric-icon dl-icon">↓</span>
+              <span class="metric-name">Download</span>
+            </div>
+            <div class="metric-value-row">
+              <span class="metric-value mono" id="valDownload">--</span>
+              <span class="metric-unit unit-text">Mbps</span>
+            </div>
+            <div class="metric-sub" id="subDownload">Peak --</div>
+          </article>
+
+          <article class="metric-tile" id="tileUpload">
+            <div class="metric-head">
+              <span class="metric-icon ul-icon">↑</span>
+              <span class="metric-name">Upload</span>
+            </div>
+            <div class="metric-value-row">
+              <span class="metric-value mono" id="valUpload">--</span>
+              <span class="metric-unit unit-text">Mbps</span>
+            </div>
+            <div class="metric-sub" id="subUpload">Peak --</div>
+          </article>
+        </div>
+
+        <!-- Live Waveform Chart -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <span class="chart-title">Real-Time Throughput Curve</span>
+            <div class="chart-legend">
+              <span class="legend-item"><i class="swatch dl"></i>Download</span>
+              <span class="legend-item"><i class="swatch ul"></i>Upload</span>
+            </div>
+          </div>
+          <div class="chart-canvas-wrap">
+            <canvas id="liveChartCanvas"></canvas>
+            <div class="chart-tooltip" id="chartTooltip" hidden></div>
+          </div>
+        </div>
+
+        <!-- Deep Diagnostic Pills -->
+        <div class="diagnostic-strip">
+          <div class="diag-pill">
+            <span class="diag-k">Bufferbloat</span>
+            <span class="diag-v grade-badge" id="valBufferbloat">--</span>
+          </div>
+          <div class="diag-pill">
+            <span class="diag-k">DL Loaded Ping</span>
+            <span class="diag-v mono" id="valDlLoadedPing">-- ms</span>
+          </div>
+          <div class="diag-pill">
+            <span class="diag-k">UL Loaded Ping</span>
+            <span class="diag-v mono" id="valUlLoadedPing">-- ms</span>
+          </div>
+          <div class="diag-pill">
+            <span class="diag-k">Stability</span>
+            <span class="diag-v mono" id="valStability">--%</span>
+          </div>
+        </div>
+
+        <!-- Post-test Action Bar -->
+        <div class="action-bar">
+          <button class="btn-secondary" id="retestBtn" type="button">Run Again</button>
+          <button class="btn-secondary" id="shareCardBtn" type="button" disabled>Share Result Card</button>
+          <button class="btn-secondary" id="copySummaryBtn" type="button" disabled>Copy Report</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- CONNECTION CAPABILITY MATRIX -->
+    <section class="capabilities-section">
+      <div class="section-head">
+        <h2>Real-World Connection Readiness</h2>
+        <span class="section-sub">Evaluated from throughput, latency, jitter &amp; bufferbloat</span>
+      </div>
+      <div class="capability-grid" id="capabilityGrid">
+        <div class="cap-card glass-card" data-cap="streaming">
+          <div class="cap-top">
+            <span class="cap-title">4K / 8K Streaming</span>
+            <span class="cap-badge" id="capStreamingBadge">Waiting</span>
+          </div>
+          <p class="cap-desc" id="capStreamingDesc">Run a test to evaluate UHD video buffering headroom.</p>
+        </div>
+        <div class="cap-card glass-card" data-cap="gaming">
+          <div class="cap-top">
+            <span class="cap-title">Competitive Gaming</span>
+            <span class="cap-badge" id="capGamingBadge">Waiting</span>
+          </div>
+          <p class="cap-desc" id="capGamingDesc">Evaluates ping, jitter, packet loss &amp; loaded latency.</p>
+        </div>
+        <div class="cap-card glass-card" data-cap="calls">
+          <div class="cap-top">
+            <span class="cap-title">HD Video Calls</span>
+            <span class="cap-badge" id="capCallsBadge">Waiting</span>
+          </div>
+          <p class="cap-desc" id="capCallsDesc">Checks upload consistency &amp; jitter for crystal audio/video.</p>
+        </div>
+        <div class="cap-card glass-card" data-cap="cloud">
+          <div class="cap-top">
+            <span class="cap-title">Cloud Backup &amp; Large Files</span>
+            <span class="cap-badge" id="capCloudBadge">Waiting</span>
+          </div>
+          <p class="cap-desc" id="capCloudDesc">Estimates time to download a 10 GB file on this link.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- HISTORY & TRENDS -->
+    <section class="history-section glass-card">
+      <div class="section-head history-head">
+        <div>
+          <h2>Diagnostic History</h2>
+          <span class="section-sub" id="historySummary">No tests recorded yet</span>
+        </div>
+        <div class="history-actions">
+          <button class="btn-ghost" id="exportCsvBtn" type="button" disabled>Export CSV</button>
+          <button class="btn-ghost" id="exportJsonBtn" type="button" disabled>Export JSON</button>
+          <button class="btn-ghost danger" id="clearHistoryBtn" type="button" disabled>Clear</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Mode</th>
+              <th>Ping</th>
+              <th>Jitter</th>
+              <th>Download</th>
+              <th>Upload</th>
+              <th>Bufferbloat</th>
+              <th>Stability</th>
+            </tr>
+          </thead>
+          <tbody id="historyTableBody">
+            <tr class="empty-row">
+              <td colspan="8">Run your first speed test to start building a local performance log.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- SHARE RESULT MODAL -->
+  <div class="modal-backdrop" id="shareModal" hidden>
+    <div class="modal-dialog glass-card" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle">
+      <div class="modal-header">
+        <h3 id="shareModalTitle">Share Speed Test Card</h3>
+        <button class="icon-btn" id="closeShareModalBtn" aria-label="Close modal">✕</button>
+      </div>
+      <div class="share-preview-wrap">
+        <canvas id="shareCardCanvas"></canvas>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-primary" id="downloadCardPngBtn" type="button">Download PNG Card</button>
+        <button class="btn-secondary" id="copyModalSummaryBtn" type="button">Copy Text Summary</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toastEl" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
