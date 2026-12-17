@@ -577,7 +577,7 @@ export class SpeedEngine {
       averageMbps,
       peakMbps: Number(Math.max(peakMbps, averageMbps).toFixed(2)),
       totalBytes,
-      loadedPing: loadedPings.length ? this._median(loadedPings) : null,
+      loadedPing: loadedPings.length ? Number(this._median(loadedPings).toFixed(1)) : null,
       samples: speedSamples,
     };
   }
@@ -789,7 +789,7 @@ export class SpeedEngine {
       averageMbps,
       peakMbps: Number(Math.max(peakMbps, averageMbps).toFixed(2)),
       totalBytes,
-      loadedPing: loadedPings.length ? this._median(loadedPings) : null,
+      loadedPing: loadedPings.length ? Number(this._median(loadedPings).toFixed(1)) : null,
       samples: speedSamples,
     };
   }

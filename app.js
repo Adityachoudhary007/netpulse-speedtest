@@ -555,12 +555,14 @@ class NetPulseApp {
     this.dom.goBtnLabel.textContent = 'AGAIN';
     this.dom.goBtnSub.textContent = `${this._formatSpeedNumber(result.downloadMbps)} ${this.unit.label}`;
 
+    this.dom.gaugeProgressArc.setAttribute('stroke', 'url(#gaugeDownloadGrad)');
     this.gaugeTargetRatio = this._mbpsToGaugeRatio(result.downloadMbps);
-    this._startGaugeLoop();
+    this.gaugeCurrentRatio = this.gaugeTargetRatio;
+    this._renderGaugeAtRatio(this.gaugeCurrentRatio);
     this._clearActiveTiles();
 
     this.dom.valPing.textContent = result.ping.toFixed(1);
-    this.dom.subPing.textContent = `Min ${result.pingMin} / Max ${result.pingMax} ms`;
+    this.dom.subPing.textContent = `${result.pingMin}–${result.pingMax} ms`;
     this.dom.valJitter.textContent = result.jitter.toFixed(1);
     this.dom.subJitter.textContent = `Packet Loss ${result.packetLoss}%`;
 
@@ -693,19 +695,24 @@ class NetPulseApp {
     return 1;
   }
 
+  _renderGaugeAtRatio(ratio) {
+    const clamped = Math.max(0, Math.min(1, ratio));
+    const dash = (clamped * ARC_LENGTH).toFixed(2);
+    this.dom.gaugeProgressArc.setAttribute('stroke-dasharray', `${dash} ${TOTAL_CIRCUMFERENCE}`);
+
+    const angle = -135 + clamped * 270;
+    this.dom.gaugeIndicator.setAttribute('transform', `rotate(${angle.toFixed(2)} 180 178)`);
+    this.dom.gaugeIndicator.setAttribute('opacity', clamped > 0.01 ? '1' : '0');
+  }
+
   _startGaugeLoop() {
     if (this.gaugeRaf) return;
     const tick = () => {
       const diff = this.gaugeTargetRatio - this.gaugeCurrentRatio;
-      this.gaugeCurrentRatio += diff * 0.16;
+      const factor = this.engine.isRunning ? 0.18 : 0.35;
+      this.gaugeCurrentRatio += diff * factor;
 
-      const clamped = Math.max(0, Math.min(1, this.gaugeCurrentRatio));
-      const dash = (clamped * ARC_LENGTH).toFixed(2);
-      this.dom.gaugeProgressArc.setAttribute('stroke-dasharray', `${dash} ${TOTAL_CIRCUMFERENCE}`);
-
-      const angle = -135 + clamped * 270;
-      this.dom.gaugeIndicator.setAttribute('transform', `rotate(${angle.toFixed(2)} 180 178)`);
-      this.dom.gaugeIndicator.setAttribute('opacity', clamped > 0.01 ? '1' : '0');
+      this._renderGaugeAtRatio(this.gaugeCurrentRatio);
 
       if (this.engine.isRunning || Math.abs(diff) > 0.001) {
         this.gaugeRaf = requestAnimationFrame(tick);
@@ -769,7 +776,8 @@ class NetPulseApp {
     const bestDl = Math.max(...this.history.map((h) => h.downloadMbps || 0));
     const avgPing =
       this.history.reduce((sum, h) => sum + (h.ping || 0), 0) / this.history.length;
-    this.dom.historySummary.textContent = `${this.history.length} tests • Best DL: ${this._formatSpeedNumber(bestDl)} ${this.unit.label} • Avg Ping: ${avgPing.toFixed(1)} ms`;
+    const countLabel = `${this.history.length} ${this.history.length === 1 ? 'test' : 'tests'}`;
+    this.dom.historySummary.textContent = `${countLabel} • Best DL: ${this._formatSpeedNumber(bestDl)} ${this.unit.label} • Avg Ping: ${avgPing.toFixed(1)} ms`;
 
     this.dom.historyTableBody.innerHTML = this.history
       .map((item) => {
