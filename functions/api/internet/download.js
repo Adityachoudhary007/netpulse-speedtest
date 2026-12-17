@@ -2,9 +2,15 @@ const CHUNK_SIZE = 65536;
 const MAX_BYTES = 50 * 1024 * 1024;
 const DEFAULT_BYTES = 25 * 1024 * 1024;
 
-// Pre-generated once per isolate to keep Worker CPU overhead near zero
-const RANDOM_CHUNK = new Uint8Array(CHUNK_SIZE);
-crypto.getRandomValues(RANDOM_CHUNK);
+let cachedChunk = null;
+
+function getRandomChunk() {
+  if (!cachedChunk) {
+    cachedChunk = new Uint8Array(CHUNK_SIZE);
+    crypto.getRandomValues(cachedChunk);
+  }
+  return cachedChunk;
+}
 
 export function onRequestGet({ request }) {
   const url = new URL(request.url);
@@ -12,6 +18,7 @@ export function onRequestGet({ request }) {
   const totalBytes =
     Number.isFinite(raw) && raw >= 0 ? Math.min(Math.floor(raw), MAX_BYTES) : DEFAULT_BYTES;
 
+  const chunk = getRandomChunk();
   let remaining = totalBytes;
   let cancelled = false;
 
@@ -22,7 +29,7 @@ export function onRequestGet({ request }) {
         return;
       }
       const toSend = Math.min(CHUNK_SIZE, remaining);
-      controller.enqueue(toSend === CHUNK_SIZE ? RANDOM_CHUNK : RANDOM_CHUNK.subarray(0, toSend));
+      controller.enqueue(toSend === CHUNK_SIZE ? chunk : chunk.subarray(0, toSend));
       remaining -= toSend;
       if (remaining <= 0) {
         controller.close();
